@@ -1,0 +1,22 @@
+{
+	"name": "doorman",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "pnpm --filter @doorman/web dev",
+		"dev:worker": "pnpm --filter @doorman/worker dev",
+		"build": "pnpm -r build",
+		"check": "pnpm -r check",
+		"lint": "pnpm -r check && prettier --check .",
+		"format": "prettier --write .",
+		"db:generate": "pnpm --filter @doorman/db generate",
+		"db:migrate": "pnpm --filter @doorman/db migrate",
+		"db:studio": "pnpm --filter @doorman/db studio"
+	},
+	"devDependencies": {
+		"prettier": "^3.10.1",
+		"prettier-plugin-svelte": "^4.2.0",
+		"prettier-plugin-tailwindcss": "^0.8.1",
+		"typescript": "^6.0.3"
+	}
+}

@@ -1,0 +1,10 @@
+{
+	"name": "Doorman",
+	"short_name": "Doorman",
+	"description": "Greets every lead, guards every site.",
+	"start_url": "/",
+	"display": "standalone",
+	"background_color": "#fbf8f3",
+	"theme_color": "#f59e0b",
+	"icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

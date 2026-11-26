@@ -1,0 +1,12 @@
+# SvelteKit app on Cloudflare Workers. The adapter (@sveltejs/adapter-cloudflare) generates the
+# real deploy config (entry + assets) at build time; `wrangler deploy` finds it via .wrangler/deploy.
+name = "doorman-web"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Secrets (never put them here): `pnpm wrangler secret put DATABASE_URL`.
+# Local dev reads secrets from apps/web/.dev.vars (gitignored).
+
+[vars]
+# Canonical site origin (no trailing slash). Swap here when the real domain is ready.
+PUBLIC_BASE_URL = "https://doorman.example"

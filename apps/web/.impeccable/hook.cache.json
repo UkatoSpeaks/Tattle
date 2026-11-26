@@ -1,0 +1,180 @@
+{
+	"version": 1,
+	"sessions": {
+		"34c49473-02bf-4114-af52-3b732e041196": {
+			"updatedAt": 1795712838841,
+			"files": {
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/PhoneMock.svelte": {
+					"editCount": 1,
+					"findings": [],
+					"stopBaseline": { "version": 1, "engine": "0.1.30", "counts": {} },
+					"cleanAcked": true
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/WaitlistForm.svelte": {
+					"editCount": 1,
+					"findings": [],
+					"stopBaseline": { "version": 1, "engine": "0.1.30", "counts": {} },
+					"cleanAcked": true
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/DoorStory.svelte": {
+					"editCount": 3,
+					"findings": [],
+					"stopBaseline": { "version": 1, "engine": "0.1.30", "counts": {} },
+					"cleanAcked": true
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/ClientReport.svelte": {
+					"editCount": 1,
+					"findings": [],
+					"stopBaseline": { "version": 1, "engine": "0.1.30", "counts": {} },
+					"cleanAcked": true
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/Hero.svelte": {
+					"editCount": 1,
+					"findings": [],
+					"stopBaseline": { "version": 1, "engine": "0.1.30", "counts": {} },
+					"cleanAcked": true
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/routes/(marketing)/+page.server.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/FinalCta.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/waitlist.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/server/waitlist.test.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/server/waitlist-schema.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/Pricing.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/Nav.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/Faq.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/EarningsCalculator.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/routes/(marketing)/+page.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/LeadNotification.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/SectionIntro.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/app.css": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/server/waitlist.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/app.html": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/routes/(marketing)/contact/+page.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/routes/(marketing)/terms/+page.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/routes/(marketing)/refund/+page.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/routes/(marketing)/privacy/+page.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/routes/(marketing)/+layout.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/server/limits.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/LegalPage.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/Footer.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/env.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/marketing/Wordmark.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/server/spam/honeypot.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/routes/+layout.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/reveal.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/server/spam/rate-limit.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/config.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/utils/index.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/components/ui/Button.svelte": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/lib/server/db.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/src/hooks.server.ts": {
+					"editCount": 0,
+					"findings": []
+				},
+				"/Users/anuragchaudhary/Projects/Tattle/apps/web/vite.config.ts": {
+					"editCount": 0,
+					"findings": []
+				}
+			}
+		}
+	}
+}

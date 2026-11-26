@@ -1,0 +1,91 @@
+# Doorman
+
+**Greets every lead, guards every site.** A SaaS for Indian freelance web developers and small agencies.
+
+- **Form backend:** freelancers point a client site's contact form at `/f/[publicId]`. We filter spam, save the submission, and alert by email and web push.
+- **Client lead inbox:** each client gets a private, read-only link (`/inbox/[token]`), with an optional password and expiry.
+- **Site guard:** uptime checks plus SSL-expiry and domain-expiry alerts for every client site.
+- **Monthly client report:** uptime %, leads received and upcoming renewals, as a shareable link (`/r/[token]`) or PDF. The freelancer sends it to justify a monthly maintenance fee.
+- **Billing:** INR through Razorpay Subscriptions (UPI Autopay). Plans are Free, Freelancer (₹299) and Agency (₹799), defined in `packages/shared/src/plans.ts`.
+- **No AI anywhere** in the product.
+
+## Monorepo layout (pnpm workspaces, TypeScript strict)
+
+| Path              | Owns                                                                                                                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/web`        | SvelteKit 3 (Svelte 5 runes) on Cloudflare Workers + Tailwind v4. It holds the marketing site, auth, the `/app` dashboard, the public endpoints (`/f`, `/inbox`, `/r`, `/thanks`), the Razorpay webhook and push subscribe.          |
+| `apps/worker`     | A Cloudflare Worker with only a `scheduled()` handler: uptime (every 5 min), SSL + domain (daily), monthly report (1st of month), weekly digest (Mon). Crons are in `wrangler.toml` and must match the `JOBS` map in `src/index.ts`. |
+| `packages/db`     | Drizzle ORM schema (one file per domain in `src/schema/`), `createDb(url)` using the Neon HTTP driver, and migrations. Shared by web and worker.                                                                                     |
+| `packages/shared` | Plan limits, shared types and constants. No runtime dependencies.                                                                                                                                                                    |
+
+Workspace packages export TypeScript source directly (no build step).
+
+## SvelteKit 3 notes (differs from most examples online)
+
+- There is no `svelte.config.js`. Kit options go in `sveltekit({...})` in `apps/web/vite.config.ts`.
+- `$lib` became `#lib` (Node subpath imports in `apps/web/package.json`). TS/JS imports need the extension, e.g. `#lib/config.ts`.
+- Env vars are declared in `apps/web/src/env.ts` with `defineEnvVars` and imported from `$app/env/private` or `$app/env/public`. `$env/*` is gone.
+- `Handle` and the other hook types come from `@sveltejs/kit/hooks`.
+- Anything under `src/lib/server/` or named `*.server.ts` is server-only.
+- `pnpm dev` runs inside workerd (via `@cloudflare/vite-plugin`), not Node. The adapter generates the deploy wrangler config, so `apps/web/wrangler.toml` holds only the name, compat settings and `[vars]`. Don't add `main` or `[assets]`.
+
+## Where things live (web)
+
+- **Site URL:** the `PUBLIC_BASE_URL` env var (root `.env` for dev, `[vars]` in `apps/web/wrangler.toml` for prod). Import it from `$app/env/public`. Never hardcode the domain.
+- **Contact email:** `CONTACT_EMAIL` in `apps/web/src/lib/config.ts`.
+- **Landing page:** sections in `src/lib/components/marketing/`, composed in `src/routes/(marketing)/+page.svelte`.
+- **Waitlist:** two named actions in `(marketing)/+page.server.ts`:
+  - `join`: email only.
+  - `details`: optional name and research answers. It can be saved once, only by the person who just signed up, keyed by the new row's id.
+
+  The Zod schemas are in `src/lib/server/waitlist-schema.ts` and persistence in `src/lib/server/waitlist.ts`. Answer options live in `packages/shared` (`SITES_MANAGED`, `CHARGES_MAINTENANCE`) and feed the DB enums, the validation and the UI.
+
+- **Offer wording:** "50% off for life" always carries "(terms to be confirmed)". The success state may say the person qualifies, but must never promise anything beyond that.
+- **Illustrative data:** mocks (phone, lead journey, example report) use made-up businesses and must stay visibly labelled as examples. Never present them as customers.
+- **Tests:** `src/**/*.test.ts`, run with `node --test` (`pnpm --filter @doorman/web test`). Keep tested modules free of SvelteKit/DB imports, and use `.ts` extensions in their relative imports.
+
+## Naming conventions
+
+- The thing a freelancer manages is a **client**: one business, which may have several sites and forms. Say "client" in code, routes and the DB. Never say "workspace".
+- Files are kebab-case. Svelte components are `PascalCase.svelte`. DB tables are snake_case plural (`push_subscriptions`).
+
+## Security rules (non-negotiable)
+
+1. **Every dashboard query must verify ownership.** Any `/app` load, action or API that touches a client, form, submission, monitor or report must scope by the signed-in user. Use the helpers in `apps/web/src/lib/server/ownership.ts`, or join through `clients.user_id`. If a resource isn't owned by the user, return 404, not 403.
+2. **Public endpoints must never expose data across clients.** `/f/[publicId]`, `/inbox/[token]` and `/r/[token]` each resolve to exactly one form, client or report. Every query must be scoped to that single resource. Never accept ids from the query string or body that widen the scope.
+3. **The `/app` gate lives in `hooks.server.ts`,** not only in the layout. SvelteKit runs form actions without running layout loads, so a layout-only guard would leave actions open. Every page load and action also calls `requireUser(locals)`.
+4. **Random ids and tokens** come only from `apps/web/src/lib/server/ids.ts` (crypto randomness, unbiased): `newPublicId()` (12 chars) and `newToken()` (32 chars). Never use `Math.random`.
+5. **Validate every input with Zod** (`apps/web/src/lib/server/schemas.ts`). Post-login `?next=` goes through `safeNext()`, which only allows `/app…` paths.
+6. **Magic links are printed to the console only when `dev` (from `$app/env`) is true.** Never key that off a missing env var.
+7. Verify the Razorpay webhook signature over the raw body before trusting the payload.
+8. `/f/[publicId]` takes cross-origin POSTs. Exempt only that route from SvelteKit's CSRF origin check. Never disable it globally.
+
+## Commands
+
+- `pnpm dev` runs the web app. `pnpm dev:worker` runs the worker (`curl "localhost:8787/__scheduled?cron=*/5+*+*+*+*"` to fire a cron).
+- `pnpm check` type-checks every workspace. `pnpm lint` runs check plus Prettier. `pnpm format` writes formatting fixes.
+- `pnpm db:generate`, `pnpm db:migrate` and `pnpm db:studio` run Drizzle Kit, reading `DATABASE_URL` from the root `.env`.
+
+Deferred until their features are built: Upstash. The waitlist rate limit is in-memory per isolate until Upstash lands.
+
+## Auth (Better Auth)
+
+- **Config:** `apps/web/src/lib/server/auth.ts`. Created lazily by `getAuth()`, so the marketing site needs no auth env vars.
+  - Login methods: Google (only when `GOOGLE_CLIENT_ID`/`SECRET` are set) and email magic link (sent through Resend, stored hashed, 15-minute expiry).
+- **Tables:** `users`, `sessions`, `accounts` and `verifications` in `packages/db/src/schema/users.ts`, wired with the adapter's `usePlural: true`. Keep the JS keys exactly as Better Auth names its fields.
+  - Doorman's own user fields are `plan`, `brandName` and `brandLogoUrl`. They're `input: false`, so Better Auth's endpoints can't set them.
+- **Transactions:** the Drizzle adapter only opens DB transactions on MySQL. On Postgres with `transaction: false` (the default), it runs plain queries, so the Neon **HTTP** driver works for auth on Workers.
+  - If a Better Auth upgrade starts needing transactions, give auth its own Neon WebSocket `Pool` (`drizzle-orm/neon-serverless`), created per request. Keep everything else on HTTP.
+- **Session lookup:** runs only for `/app`, `/login`, `/logout` and `/api/auth`. Marketing pages never query the DB for a session.
+- **Logout:** POST-only (`/logout`).
+
+## Plans
+
+- `packages/shared/src/plans.ts` is the single source of truth for limits and flags (`clients`, `submissionsPerMonth`, `inboxLinks`, `reports`, `reportBadge`, `team`). The landing page and the dashboard both read it.
+- Read a user's plan fresh from the DB (`getUserPlan`), never from the session.
+
+## Form endpoint contract (for `/f/[publicId]`, next task)
+
+- The snippets in `apps/web/src/lib/snippets.ts` post `name` / `email` / `message` plus a hidden `_gotcha` honeypot.
+- Plain form POSTs expect a redirect: the form's `redirect_url`, or `/thanks`.
+- `fetch` requests send `Accept: application/json` and expect JSON `{ ok: boolean }`.

@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+packages/db/migrations
+.svelte-kit
+.wrangler
+build
+dist
