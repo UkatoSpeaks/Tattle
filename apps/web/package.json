@@ -8,7 +8,8 @@
 		"preview": "vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"test": "node --test \"src/**/*.test.ts\"",
-		"deploy": "pnpm build && wrangler deploy"
+		"deploy": "pnpm build && wrangler deploy",
+		"test:build": "pnpm build && node scripts/check-csrf.mjs"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-cloudflare": "^9.0.0",

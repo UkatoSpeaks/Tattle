@@ -60,8 +60,7 @@ export const actions: Actions = {
 		const values = {
 			allowedDomains: String(data.get('allowedDomains') ?? ''),
 			redirectUrl: String(data.get('redirectUrl') ?? ''),
-			notifyEmail: data.get('notifyEmail'),
-			notifyPush: data.get('notifyPush')
+			notifyEmail: data.get('notifyEmail')
 		};
 		const parsed = formSettingsSchema.safeParse(values);
 		if (!parsed.success) return fail(400, { values, errors: fieldErrors(parsed.error) });

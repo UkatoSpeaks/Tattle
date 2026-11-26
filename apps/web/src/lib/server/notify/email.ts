@@ -2,6 +2,7 @@
 import { dev } from '$app/env';
 import { EMAIL_FROM, RESEND_API_KEY } from '$app/env/private';
 import { Resend } from 'resend';
+import { composeFrom } from './lead-email.ts';
 
 // Resend's shared test sender: only delivers to the Resend account owner's address. Dev only.
 const DEV_FROM = 'Doorman <onboarding@resend.dev>';
@@ -10,18 +11,31 @@ export async function sendEmail({
 	to,
 	subject,
 	html,
-	text
+	text,
+	fromName,
+	replyTo
 }: {
 	to: string;
 	subject: string;
 	html: string;
 	text: string;
+	/** Display name shown instead of EMAIL_FROM's (the address stays the verified one). */
+	fromName?: string;
+	replyTo?: string | null;
 }) {
-	const from = EMAIL_FROM ?? (dev ? DEV_FROM : undefined);
-	if (!RESEND_API_KEY || !from) {
+	const configured = EMAIL_FROM ?? (dev ? DEV_FROM : undefined);
+	if (!RESEND_API_KEY || !configured) {
 		throw new Error('Email is not configured: set RESEND_API_KEY and EMAIL_FROM');
 	}
-	const { error } = await new Resend(RESEND_API_KEY).emails.send({ from, to, subject, html, text });
+	const from = composeFrom(configured, fromName);
+	const { error } = await new Resend(RESEND_API_KEY).emails.send({
+		from,
+		to,
+		subject,
+		html,
+		text,
+		...(replyTo ? { replyTo } : {})
+	});
 	if (error) throw new Error(`Resend: ${error.name}: ${error.message}`);
 }
 

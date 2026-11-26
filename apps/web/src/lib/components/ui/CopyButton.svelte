@@ -4,7 +4,14 @@
 	import { onMount } from 'svelte';
 	import { btnSecondary } from './styles';
 
-	let { text, label = 'Copy' }: { text: string; label?: string } = $props();
+	let {
+		text,
+		label = 'Copy',
+		compact = false
+	}: { text: string; label?: string; compact?: boolean } = $props();
+	// Compact: a small inline control for list rows (still a 44px touch target via padding).
+	const compactClass =
+		'relative z-10 -my-2 inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-xs font-medium text-ink-soft transition-colors hover:text-ink';
 	let mounted = $state(false);
 	let copied = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -26,11 +33,11 @@
 </script>
 
 {#if mounted}
-	<button type="button" onclick={copy} class="{btnSecondary} shrink-0">
+	<button type="button" onclick={copy} class="{compact ? compactClass : btnSecondary} shrink-0">
 		<svg
 			viewBox="0 0 24 24"
 			aria-hidden="true"
-			class="size-4 fill-none stroke-current stroke-2"
+			class="{compact ? 'size-3.5' : 'size-4'} fill-none stroke-current stroke-2"
 			stroke-linecap="round"
 			stroke-linejoin="round"
 		>

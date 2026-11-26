@@ -29,6 +29,11 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 			locked: lead.locked,
 			receivedIst: formatIst(lead.createdAt),
 			referrer: lead.locked ? null : lead.referrer,
+			alert: lead.notifiedAt
+				? { sent: true as const, to: lead.notifiedTo, atIst: formatIst(lead.notifiedAt) }
+				: lead.notifyError
+					? { sent: false as const, error: lead.notifyError }
+					: null,
 			// Locked leads never send their contents to the browser.
 			fields: lead.locked ? null : leadFields(lead.data)
 		}

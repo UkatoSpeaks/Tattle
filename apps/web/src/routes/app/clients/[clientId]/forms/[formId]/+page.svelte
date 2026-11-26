@@ -30,8 +30,7 @@
 	// bind:value (not plain content): server-rendered AND Svelte keeps text typed before hydration.
 	// svelte-ignore state_referenced_locally
 	let domainsText = $state(data.form.allowedDomains.join('\n'));
-	const checked = (key: 'notifyEmail' | 'notifyPush') =>
-		f?.values ? f.values[key] === 'on' : data.form[key];
+	const checked = (key: 'notifyEmail') => (f?.values ? f.values[key] === 'on' : data.form[key]);
 </script>
 
 <svelte:head><title>{data.form.name} · {data.client.name} · Doorman</title></svelte:head>
@@ -207,15 +206,6 @@
 							</a> to email them instead)
 						</span>{/if}
 				</span>
-			</label>
-			<label class="flex min-h-11 items-center gap-3">
-				<input
-					type="checkbox"
-					name="notifyPush"
-					defaultChecked={checked('notifyPush')}
-					class="size-5 shrink-0 accent-bell"
-				/>
-				<span>Send a push notification to my phone</span>
 			</label>
 		</fieldset>
 

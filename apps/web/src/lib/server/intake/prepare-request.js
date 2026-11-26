@@ -1,5 +1,5 @@
-// Plain JS on purpose: it's imported by the Vite dev transform AND copied into the production Worker
-// entry by scripts/wrap-worker.mjs. Runs before SvelteKit sees the request.
+// Plain JS on purpose: scripts/wrap-worker.mjs copies it into the built Worker, where it runs before
+// SvelteKit sees the request. (Dev needs no wrapper: SvelteKit skips CSRF in dev.)
 //
 // Exempts ONLY `POST /f/*` from SvelteKit's CSRF origin check: the browser's Origin moves to a private
 // header and our own origin is presented. Private headers sent by clients are stripped on every route.

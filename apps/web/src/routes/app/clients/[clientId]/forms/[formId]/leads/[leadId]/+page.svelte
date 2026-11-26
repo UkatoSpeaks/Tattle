@@ -51,6 +51,31 @@
 	</p>
 {/if}
 
+{#if lead.alert}
+	<p
+		class="mt-4 flex items-start gap-2 rounded-lg border px-4 py-3 text-sm {lead.alert.sent
+			? 'border-line bg-white'
+			: 'border-bell/40 bg-bell-soft'}"
+	>
+		<svg
+			viewBox="0 0 24 24"
+			aria-hidden="true"
+			class="mt-0.5 size-4 shrink-0 fill-none stroke-current stroke-2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
+			<rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" />
+		</svg>
+		{#if lead.alert.sent}
+			<span>
+				Email alert sent to <span class="font-medium">{lead.alert.to}</span> · {lead.alert.atIst}
+			</span>
+		{:else}
+			<span>{lead.alert.error}</span>
+		{/if}
+	</p>
+{/if}
+
 {#if lead.isSpam && lead.spamReason}
 	<p class="mt-4 rounded-lg border border-line bg-white px-4 py-3 text-sm">
 		<span class="font-medium">Why it's in Spam:</span>

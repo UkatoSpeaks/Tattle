@@ -29,9 +29,9 @@
 {:else}
 	<div>
 		<p class="flex justify-between gap-2 text-sm">
-			<span class="text-ink-soft">Leads this month</span>
+			<span class="whitespace-nowrap text-ink-soft">Leads this month</span>
 			<span
-				class="font-medium tabular-nums {level === 'over'
+				class="font-medium whitespace-nowrap tabular-nums {level === 'over'
 					? 'text-red-800'
 					: level === 'warn'
 						? 'text-bell-deep'

@@ -2,35 +2,35 @@
 import { PLANS } from '@doorman/shared';
 import { schema } from '@doorman/db';
 import { fail, redirect } from '@sveltejs/kit';
-import { count, desc, eq } from 'drizzle-orm';
 import { getDb } from '#lib/server/db.ts';
+import { formatIst } from '#lib/server/intake/util.ts';
+import { clientsOverview } from '#lib/server/leads.ts';
+import { timeAgo } from '#lib/time.ts';
 import { clientAllowance } from '#lib/server/limits.ts';
 import { requireUser } from '#lib/server/ownership.ts';
 import { clientSchema, fieldErrors } from '#lib/server/schemas.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-const { clients, forms } = schema;
+const { clients } = schema;
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const user = requireUser(locals);
 	const db = getDb();
-	const [list, allowance] = await Promise.all([
-		db
-			.select({
-				id: clients.id,
-				name: clients.name,
-				websiteUrl: clients.websiteUrl,
-				formCount: count(forms.id)
-			})
-			.from(clients)
-			.leftJoin(forms, eq(forms.clientId, clients.id))
-			.where(eq(clients.userId, user.id))
-			.groupBy(clients.id)
-			.orderBy(desc(clients.createdAt)),
+	const now = new Date();
+	const [rows, allowance] = await Promise.all([
+		clientsOverview(db, user.id),
 		clientAllowance(db, user.id)
 	]);
 	return {
-		clients: list,
+		clients: rows.map(({ lastLeadAt, ...c }) => ({
+			...c,
+			host: c.websiteUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+			lastLead: lastLeadAt ? { ago: timeAgo(lastLeadAt, now), ist: formatIst(lastLeadAt) } : null
+		})),
+		totals: {
+			leadsThisMonth: rows.reduce((n, c) => n + c.leadsThisMonth, 0),
+			unread: rows.reduce((n, c) => n + c.unread, 0)
+		},
 		allowance: { ...allowance, limit: Number.isFinite(allowance.limit) ? allowance.limit : null },
 		nextPlan:
 			allowance.plan === 'free'

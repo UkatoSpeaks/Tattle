@@ -81,8 +81,7 @@ export const formSettingsSchema = z.object({
 		.transform((v) => v || null)
 		.pipe(httpUrl('a redirect URL').nullable()),
 	// Checkboxes: present ("on") when ticked, absent otherwise.
-	notifyEmail: z.literal('on').nullish().transform(Boolean),
-	notifyPush: z.literal('on').nullish().transform(Boolean)
+	notifyEmail: z.literal('on').nullish().transform(Boolean)
 });
 
 export const brandSchema = z.object({

@@ -100,8 +100,10 @@
 			{#each items as item (item.id)}
 				{@const unread = !item.readAt && !item.locked && tab === 'leads'}
 				<li class="relative {unread ? 'bg-bell-soft/40' : ''} hover:bg-paper">
+					<!-- No preload: the lead page's load marks it read, and preloading runs on hover. -->
 					<a
 						href="{base}/leads/{item.id}"
+						data-sveltekit-preload-data="off"
 						class="flex min-h-11 flex-col gap-0.5 px-4 py-3 focus-visible:outline-offset-[-2px] sm:flex-row sm:items-baseline sm:gap-4"
 					>
 						<span class="flex min-w-0 flex-1 items-baseline gap-2">

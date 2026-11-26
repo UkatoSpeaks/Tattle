@@ -1,11 +1,14 @@
 // One client: edit/delete it, and create/rename/delete its forms. Every load/action resolves the
 // client through requireClient (and forms through requireForm), so other users' ids 404.
+import { PUBLIC_BASE_URL } from '$app/env/public';
 import { schema } from '@doorman/db';
 import { fail, redirect } from '@sveltejs/kit';
-import { asc, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { getDb } from '#lib/server/db.ts';
 import { newPublicId } from '#lib/server/ids.ts';
-import { clientLeadCounts } from '#lib/server/leads.ts';
+import { formatIst } from '#lib/server/intake/util.ts';
+import { clientActivity } from '#lib/server/leads.ts';
+import { timeAgo } from '#lib/time.ts';
 import { requireClient, requireForm, requireUser } from '#lib/server/ownership.ts';
 import { clientSchema, fieldErrors, formNameSchema } from '#lib/server/schemas.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -20,24 +23,30 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	const user = requireUser(locals);
 	const db = getDb();
 	const client = await requireClient(db, user.id, params.clientId);
-	const list = await db
-		.select({
-			id: forms.id,
-			name: forms.name,
-			publicId: forms.publicId,
-			createdAt: forms.createdAt
-		})
-		.from(forms)
-		.where(eq(forms.clientId, client.id))
-		.orderBy(asc(forms.createdAt));
-	const counts = await clientLeadCounts(
-		db,
-		list.map((f) => f.id)
+	const { forms: formRows, recent } = await clientActivity(db, client.id);
+	const now = new Date();
+	const lastLeadAt = formRows.reduce<Date | null>(
+		(max, f) => (f.lastLeadAt && (!max || f.lastLeadAt > max) ? f.lastLeadAt : max),
+		null
 	);
 	return {
 		client,
-		forms: list.map((f) => ({ ...f, leadCount: counts.perForm[f.id] ?? 0 })),
-		leadsThisMonth: counts.thisMonth
+		host: client.websiteUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+		formLinkBase: `${PUBLIC_BASE_URL}/f/`,
+		forms: formRows.map(({ lastLeadAt: at, ...f }) => ({
+			...f,
+			lastLead: at ? { ago: timeAgo(at, now), ist: formatIst(at) } : null
+		})),
+		recent: recent.map(({ createdAt, ...r }) => ({
+			...r,
+			ago: timeAgo(createdAt, now),
+			ist: formatIst(createdAt)
+		})),
+		totals: {
+			leadsThisMonth: formRows.reduce((n, f) => n + f.leadsThisMonth, 0),
+			unread: formRows.reduce((n, f) => n + f.unread, 0),
+			lastLeadAgo: lastLeadAt ? timeAgo(lastLeadAt, now) : null
+		}
 	};
 };
 

@@ -1,7 +1,6 @@
 // PUBLIC form submit endpoint. Client sites POST here from any origin.
 // RULE (CLAUDE.md): everything is scoped to the one form found by publicId; nothing else is readable.
 // CSRF: only this route is exempted, by the Worker wrapper in vite.config.ts (see #lib/server/intake/origin.ts).
-import { dev } from '$app/env';
 import { IP_HASH_SALT, TURNSTILE_SECRET } from '$app/env/private';
 import { waitUntil } from 'cloudflare:workers';
 import { getDb } from '#lib/server/db.ts';
@@ -90,8 +89,10 @@ export const POST: RequestHandler = async ({ params, request, getClientAddress, 
 	const { data, gotcha, elapsed, turnstileToken } = splitReserved(fields);
 
 	const ip = getClientAddress() || '';
-	if (!IP_HASH_SALT && !dev) throw new Error('IP_HASH_SALT is not set');
-	const ipHash = ip ? await hashIp(ip, IP_HASH_SALT ?? 'dev-only-salt') : null;
+	// The raw IP is only used in memory (rate limit); storage gets a salted hash. A missing salt must
+	// never cost a lead, so it degrades to storing no hash.
+	if (!IP_HASH_SALT) console.error('IP_HASH_SALT is not set: storing submissions without ip_hash');
+	const ipHash = ip && IP_HASH_SALT ? await hashIp(ip, IP_HASH_SALT) : null;
 	const turnstilePassed = form.turnstileEnabled
 		? await verifyTurnstile({ token: turnstileToken, secret: TURNSTILE_SECRET, ip })
 		: null;
@@ -101,7 +102,7 @@ export const POST: RequestHandler = async ({ params, request, getClientAddress, 
 		gotcha,
 		elapsed,
 		turnstilePassed,
-		rateKey: `${form.id}:${ipHash ?? 'unknown'}`
+		rateKey: `${form.id}:${ip || 'unknown'}`
 	});
 	const meta = {
 		ipHash,

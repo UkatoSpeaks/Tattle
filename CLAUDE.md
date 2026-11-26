@@ -61,10 +61,9 @@ Workspace packages export TypeScript source directly (no build step).
 7. Verify the Razorpay webhook signature over the raw body before trusting the payload.
 8. **Only `POST /f/*` is exempt from SvelteKit's CSRF origin check.** Kit 3 has no per-route switch, and its check runs before hooks.
    - **How:** `apps/web/src/lib/server/intake/prepare-request.js` wraps the Worker `fetch`. For `POST /f/*` it moves the browser's `Origin` into the private `x-doorman-origin` header, and it strips that header from every other request.
-   - **Dev:** applied by the transform in `vite.config.ts`.
-   - **Builds:** applied by `scripts/wrap-worker.mjs`, which `pnpm build` runs. The adapter copies the Worker entry in after Vite, so the dev transform can't reach it.
-   - **Failure mode:** both fail loudly if the adapter's entry file changes shape. Always build with `pnpm build`, never bare `vite build`; without the wrap, `/f` simply stays CSRF-blocked.
-   - **Dev mode skips CSRF entirely.** Test cross-origin behaviour against a production build (see "Form endpoint").
+   - **Applied to builds only:** `scripts/wrap-worker.mjs`, which `pnpm build` runs. The adapter copies the Worker entry in after Vite, so it can't be done as a Vite plugin. Dev needs nothing: **SvelteKit skips CSRF in dev mode.**
+   - **Failure mode:** the script fails the build if the adapter's entry file changes shape. Always build with `pnpm build`, never bare `vite build`; without the wrap, `/f` simply stays CSRF-blocked.
+   - **Test:** `pnpm --filter @doorman/web test:build` builds, runs the built Worker, and checks that `/f` accepts a cross-site post while `/login`, the waitlist and `/logout` still reject one. Run it after any SvelteKit or adapter upgrade.
 
 ## Commands
 
@@ -108,6 +107,16 @@ Deferred until their features are built: Upstash. The waitlist rate limit is in-
   2. `pnpm wrangler dev -c .svelte-kit/cloudflare/worker/wrangler.json --env-file /ABSOLUTE/path/.env --port 8799`
 
   `--env-file` paths resolve relative to that config's folder, so use an absolute path.
+
+## Lead email alerts
+
+- **Code:** `notifySubmission(id)` in `apps/web/src/lib/server/notify/submission.ts`. Pure pieces live in `notify/lead-email.ts` and are unit-tested.
+- **When:** it runs via `waitUntil` after the visitor's response. It only sends for real, unlocked leads on forms with "Email" on.
+- **Who gets it:** the client's `contact_email` if set (sender name = the freelancer's brand "X (via Doorman)", Reply-To = the visitor), otherwise the freelancer (subject names the client, with a link to the lead).
+- **Flood brake:** at most 20 alerts per form per hour. Leads past that are still saved.
+- **Retries:** up to 3 tries. The outcome is stored on the lead (`notified_at` + `notified_to`, or `notify_error`) and shown on the lead page.
+- **No late alerts:** "Not spam" moves never send one.
+- **Phone push is not built** (out of scope for now). `forms.notify_push` and `push_subscriptions` exist but are unused, and there's no UI for them.
 
 ### Snippet contract
 

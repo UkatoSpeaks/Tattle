@@ -57,8 +57,7 @@ test('allowed domains are parsed from urls, deduped and validated', () => {
 	assert.deepEqual(s, {
 		allowedDomains: ['sharma.in'],
 		redirectUrl: null,
-		notifyEmail: true,
-		notifyPush: false
+		notifyEmail: true
 	});
 	assert.equal(formSettingsSchema.safeParse({ allowedDomains: 'not_a domain!' }).success, false);
 });

@@ -1,5 +1,4 @@
-// Who is posting? The Worker wrapper (prepare-request.js, applied by vite.config.ts in dev and
-// scripts/wrap-worker.mjs in builds) moves the browser's Origin into ORIGIN_HEADER for
+// Who is posting? The Worker wrapper (prepare-request.js, applied to builds by scripts/wrap-worker.mjs) moves the browser's Origin into ORIGIN_HEADER for
 // POST /f/* so SvelteKit's CSRF check passes; this module reads it back and matches allowed_domains.
 import { INTAKE_MARKER, ORIGIN_HEADER } from './prepare-request.js';
 

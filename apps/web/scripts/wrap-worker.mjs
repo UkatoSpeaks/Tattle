@@ -1,6 +1,6 @@
 // Post-build: wrap the adapter's production Worker entry with prepareRequest (see
-// src/lib/server/intake/prepare-request.js). The adapter copies this entry in after Vite runs, so the
-// dev-time transform in vite.config.ts can't reach it. Idempotent; fails the build if the entry changed shape.
+// src/lib/server/intake/prepare-request.js). The adapter copies this entry in after Vite runs, so it
+// can't be done as a Vite plugin. Idempotent; fails the build if the entry changed shape.
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
