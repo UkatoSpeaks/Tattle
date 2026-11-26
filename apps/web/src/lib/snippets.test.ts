@@ -15,3 +15,10 @@ test('every snippet points at the form link and carries the _gotcha honeypot', (
 	}
 	assert.ok(snippets.find((s) => s.id === 'nextjs')!.code.startsWith("'use client';"));
 });
+
+test('timing script is self-contained and writes _t as elapsed ms', async () => {
+	const { timingScript } = await import('./snippets.ts');
+	assert.ok(timingScript.includes("field.name = '_t'"));
+	assert.ok(timingScript.includes('Date.now() - loadedAt'));
+	assert.ok(!timingScript.includes('http'), 'no external requests');
+});

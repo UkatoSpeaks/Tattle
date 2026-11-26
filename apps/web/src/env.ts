@@ -16,6 +16,10 @@ export const variables = defineEnvVars({
 	GOOGLE_CLIENT_SECRET: optional,
 	RESEND_API_KEY: optional,
 	EMAIL_FROM: optional,
+	// Salt for submitter IP hashes. Required for /f submissions.
+	IP_HASH_SALT: optional,
+	// Cloudflare Turnstile server secret, for forms with turnstile_enabled.
+	TURNSTILE_SECRET: optional,
 	// Canonical site origin, no trailing slash. Used for canonical/OG/share/form URLs.
 	PUBLIC_BASE_URL: {
 		public: true,

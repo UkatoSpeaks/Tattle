@@ -39,6 +39,10 @@
 			{host}<span class="sr-only"> (opens in a new tab)</span>
 		</a>
 		<StatusBadge />
+		<span class="text-sm text-ink-soft tabular-nums">
+			{data.leadsThisMonth}
+			{data.leadsThisMonth === 1 ? 'lead' : 'leads'} this month
+		</span>
 	</div>
 </header>
 
@@ -62,6 +66,10 @@
 					>
 						<span class="truncate">{item.name}</span>
 					</a>
+					<span class="text-sm text-ink-soft tabular-nums">
+						{item.leadCount}
+						{item.leadCount === 1 ? 'lead' : 'leads'}
+					</span>
 					<code class="font-mono text-xs text-stone-600">/f/{item.publicId}</code>
 					<details class="w-full sm:w-auto">
 						<summary

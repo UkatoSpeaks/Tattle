@@ -1,6 +1,7 @@
 <!-- App shell: sidebar on wide screens, top bar + tab row on phones. -->
 <script lang="ts">
 	import { page } from '$app/state';
+	import UsageMeter from '#lib/components/app/UsageMeter.svelte';
 	import Wordmark from '#lib/components/marketing/Wordmark.svelte';
 
 	let { data, children } = $props();
@@ -38,7 +39,10 @@
 			<a href="/app" class="inline-flex min-h-11 items-center" aria-label="Doorman: clients">
 				<Wordmark />
 			</a>
-			{@render logout('text-sm')}
+			<div class="flex items-center gap-1">
+				<UsageMeter compact used={data.usage.used} limit={data.usage.limit} />
+				{@render logout('text-sm')}
+			</div>
 		</div>
 		<nav aria-label="App" class="flex gap-1 overflow-x-auto px-2">
 			{#each nav as item (item.href)}
@@ -71,7 +75,10 @@
 				</a>
 			{/each}
 		</nav>
-		<div class="mt-auto border-t border-line px-2 pt-4 text-sm">
+		<div class="mt-auto px-2 pb-4">
+			<UsageMeter used={data.usage.used} limit={data.usage.limit} />
+		</div>
+		<div class="border-t border-line px-2 pt-4 text-sm">
 			<p class="truncate font-medium" title={data.user.email}>{data.user.email}</p>
 			<p class="text-stone-600">{data.user.planName} plan</p>
 			{@render logout('mt-2 text-sm')}

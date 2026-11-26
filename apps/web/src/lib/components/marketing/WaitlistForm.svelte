@@ -201,7 +201,7 @@
 				required
 				maxlength="254"
 				placeholder="you@studio.in"
-				value={failed?.email ?? ''}
+				defaultValue={failed?.email ?? ''}
 				aria-invalid={failed?.emailError ? 'true' : undefined}
 				aria-describedby={failed?.emailError ? id('email-error') : undefined}
 				class="block min-w-0 flex-1 rounded-lg border border-line bg-white px-3.5 py-3 text-base text-ink transition-colors placeholder:text-stone-500 hover:border-stone-400 focus:border-ink focus-visible:ring-2 focus-visible:ring-ink/15 focus-visible:outline-none aria-[invalid=true]:border-red-700"

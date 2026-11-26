@@ -104,3 +104,26 @@ export function buildSnippets(action: string): Snippet[] {
 		}
 	];
 }
+
+/**
+ * Optional bot check for plain HTML pages (HTML / WordPress / Webflow / SvelteKit snippets). Sets `_t` to
+ * the milliseconds between page load and submit, measured in the visitor's browser. Forms work without it.
+ */
+export const timingScript = `<script>
+  // Optional Doorman bot check: forms sent less than 2 seconds after the page loads go to Spam.
+  (function () {
+    var loadedAt = Date.now();
+    document.querySelectorAll('form[action*="/f/"]').forEach(function (form) {
+      form.addEventListener('submit', function () {
+        var field = form.querySelector('input[name="_t"]');
+        if (!field) {
+          field = document.createElement('input');
+          field.type = 'hidden';
+          field.name = '_t';
+          form.appendChild(field);
+        }
+        field.value = String(Date.now() - loadedAt);
+      });
+    });
+  })();
+</script>`;

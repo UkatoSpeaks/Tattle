@@ -3,17 +3,43 @@ import { PUBLIC_BASE_URL } from '$app/env/public';
 import { schema } from '@doorman/db';
 import { fail } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
+import { PLANS } from '@doorman/shared';
 import { getDb } from '#lib/server/db.ts';
+import { formatIst } from '#lib/server/intake/util.ts';
+import { listLeads, PAGE_SIZE } from '#lib/server/leads.ts';
+import { getUserPlan } from '#lib/server/limits.ts';
 import { requireForm, requireUser } from '#lib/server/ownership.ts';
 import { fieldErrors, formSettingsSchema } from '#lib/server/schemas.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const { forms } = schema;
 
-export const load: PageServerLoad = async ({ locals, params }) => {
+export const load: PageServerLoad = async ({ locals, params, url }) => {
 	const user = requireUser(locals);
-	const { form, client } = await requireForm(getDb(), user.id, params.clientId, params.formId);
+	const db = getDb();
+	const { form, client } = await requireForm(db, user.id, params.clientId, params.formId);
+	const tab: 'leads' | 'spam' = url.searchParams.get('tab') === 'spam' ? 'spam' : 'leads';
+	const page = Math.max(
+		1,
+		Math.min(10_000, Number.parseInt(url.searchParams.get('page') ?? '1', 10) || 1)
+	);
+	const [{ items, counts }, plan] = await Promise.all([
+		listLeads(db, form.id, tab, page),
+		getUserPlan(db, user.id)
+	]);
+	const total = tab === 'spam' ? counts.spam : counts.leads;
 	return {
+		leads: {
+			tab,
+			page,
+			pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+			items: items.map(({ createdAt, ...i }) => ({ ...i, createdAtIst: formatIst(createdAt) })),
+			counts,
+			csv: {
+				allowed: PLANS[plan].csvExport,
+				nextPlanName: PLANS[plan].csvExport ? null : PLANS.freelancer.name
+			}
+		},
 		form,
 		client: {
 			id: client.id,

@@ -5,6 +5,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { asc, eq } from 'drizzle-orm';
 import { getDb } from '#lib/server/db.ts';
 import { newPublicId } from '#lib/server/ids.ts';
+import { clientLeadCounts } from '#lib/server/leads.ts';
 import { requireClient, requireForm, requireUser } from '#lib/server/ownership.ts';
 import { clientSchema, fieldErrors, formNameSchema } from '#lib/server/schemas.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -29,7 +30,15 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		.from(forms)
 		.where(eq(forms.clientId, client.id))
 		.orderBy(asc(forms.createdAt));
-	return { client, forms: list };
+	const counts = await clientLeadCounts(
+		db,
+		list.map((f) => f.id)
+	);
+	return {
+		client,
+		forms: list.map((f) => ({ ...f, leadCount: counts.perForm[f.id] ?? 0 })),
+		leadsThisMonth: counts.thisMonth
+	};
 };
 
 export const actions: Actions = {

@@ -6,7 +6,7 @@ import { error, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 
-const { clients, forms } = schema;
+const { clients, forms, submissions } = schema;
 const uuid = z.uuid();
 
 export function requireUser(locals: App.Locals) {
@@ -35,5 +35,30 @@ export async function requireForm(db: Db, userId: string, clientId: string, form
 		.from(forms)
 		.innerJoin(clients, eq(forms.clientId, clients.id))
 		.where(and(eq(forms.id, formId), eq(forms.clientId, clientId), eq(clients.userId, userId)));
+	return row ?? notFound();
+}
+
+/** lead → form → client → user, in one query. */
+export async function requireLead(
+	db: Db,
+	userId: string,
+	clientId: string,
+	formId: string,
+	leadId: string
+) {
+	if (![clientId, formId, leadId].every((id) => uuid.safeParse(id).success)) notFound();
+	const [row] = await db
+		.select({ lead: submissions, form: forms, client: clients })
+		.from(submissions)
+		.innerJoin(forms, eq(submissions.formId, forms.id))
+		.innerJoin(clients, eq(forms.clientId, clients.id))
+		.where(
+			and(
+				eq(submissions.id, leadId),
+				eq(submissions.formId, formId),
+				eq(forms.clientId, clientId),
+				eq(clients.userId, userId)
+			)
+		);
 	return row ?? notFound();
 }

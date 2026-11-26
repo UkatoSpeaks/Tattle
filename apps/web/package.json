@@ -4,11 +4,11 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
-		"build": "vite build",
+		"build": "vite build && node scripts/wrap-worker.mjs",
 		"preview": "vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"test": "node --test \"src/**/*.test.ts\"",
-		"deploy": "vite build && wrangler deploy"
+		"deploy": "pnpm build && wrangler deploy"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-cloudflare": "^9.0.0",

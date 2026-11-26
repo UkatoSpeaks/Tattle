@@ -64,6 +64,9 @@ The web app deploys as a Cloudflare Worker named `doorman-web`. The adapter gene
 cd apps/web
 pnpm wrangler login                          # opens the browser
 pnpm wrangler secret put DATABASE_URL        # paste the production Neon pooled URL
+pnpm wrangler secret put BETTER_AUTH_SECRET  # long random string
+pnpm wrangler secret put RESEND_API_KEY
+pnpm wrangler secret put IP_HASH_SALT        # long random string; never change it once live
 ```
 
 `PUBLIC_BASE_URL` is not a secret. It lives in `apps/web/wrangler.toml` under `[vars]`. Change it there when your domain is ready.
@@ -78,7 +81,7 @@ DATABASE_URL="postgresql://…prod…" pnpm db:migrate
 
 ```sh
 cd apps/web
-pnpm run deploy       # vite build && wrangler deploy
+pnpm run deploy       # pnpm build (vite build + Worker wrap) && wrangler deploy
 ```
 
 The site goes live at `https://doorman-web.<your-subdomain>.workers.dev`. To use your own domain, add it under _Workers & Pages → doorman-web → Settings → Domains & Routes_ in the Cloudflare dashboard, then update `PUBLIC_BASE_URL` and redeploy.

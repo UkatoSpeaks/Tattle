@@ -14,6 +14,8 @@ export interface PlanLimits {
 	reportBadge: boolean;
 	/** Team access (not built yet). */
 	team: boolean;
+	/** Download a form's leads as CSV. */
+	csvExport: boolean;
 }
 
 export const PLANS: Record<PlanId, PlanLimits> = {
@@ -25,7 +27,8 @@ export const PLANS: Record<PlanId, PlanLimits> = {
 		inboxLinks: false,
 		reports: false,
 		reportBadge: true,
-		team: false
+		team: false,
+		csvExport: false
 	},
 	freelancer: {
 		name: 'Freelancer',
@@ -35,7 +38,8 @@ export const PLANS: Record<PlanId, PlanLimits> = {
 		inboxLinks: true,
 		reports: true,
 		reportBadge: true,
-		team: false
+		team: false,
+		csvExport: true
 	},
 	agency: {
 		name: 'Agency',
@@ -45,7 +49,8 @@ export const PLANS: Record<PlanId, PlanLimits> = {
 		inboxLinks: true,
 		reports: true,
 		reportBadge: false,
-		team: true
+		team: true,
+		csvExport: true
 	}
 };
 

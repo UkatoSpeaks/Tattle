@@ -24,7 +24,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// The real gate for the dashboard: covers page loads AND form actions (actions don't run layout loads).
 	if (inArea(path, '/app') && !event.locals.user) {
-		redirect(303, `/login?next=${encodeURIComponent(path + event.url.search)}`);
+		// For form posts keep just the page path (the query is the action name, e.g. ?/create).
+		const next = event.request.method === 'GET' ? path + event.url.search : path;
+		redirect(303, `/login?next=${encodeURIComponent(next)}`);
 	}
 
 	return svelteKitHandler({ auth, event, resolve, building });

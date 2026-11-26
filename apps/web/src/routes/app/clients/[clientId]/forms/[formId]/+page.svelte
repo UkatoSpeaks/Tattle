@@ -2,10 +2,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { onMount } from 'svelte';
+	import LeadsList from '#lib/components/app/LeadsList.svelte';
 	import CopyButton from '#lib/components/ui/CopyButton.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import { btnSecondary, cardClass, inputClass } from '#lib/components/ui/styles.ts';
-	import { buildSnippets, type SnippetId } from '#lib/snippets.ts';
+	import { buildSnippets, timingScript, type SnippetId } from '#lib/snippets.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -26,7 +27,9 @@
 		document.getElementById(`tab-${next.id}`)?.focus();
 	}
 
-	const domainsText = $derived(f?.values?.allowedDomains ?? data.form.allowedDomains.join('\n'));
+	// bind:value (not plain content): server-rendered AND Svelte keeps text typed before hydration.
+	// svelte-ignore state_referenced_locally
+	let domainsText = $state(data.form.allowedDomains.join('\n'));
 	const checked = (key: 'notifyEmail' | 'notifyPush') =>
 		f?.values ? f.values[key] === 'on' : data.form[key];
 </script>
@@ -52,7 +55,9 @@
 	{data.form.name}
 </h1>
 
-<section aria-labelledby="link-title" class="mt-8 {cardClass} p-5 sm:p-6">
+<LeadsList base="/app/clients/{data.client.id}/forms/{data.form.id}" {...data.leads} />
+
+<section aria-labelledby="link-title" class="mt-12 {cardClass} p-5 sm:p-6">
 	<h2 id="link-title" class="font-medium">Form link</h2>
 	<p class="mt-0.5 text-sm text-ink-soft">
 		Set this as the form's <code class="font-mono">action</code> on {data.client.name}'s site.
@@ -119,16 +124,20 @@
 				></pre>
 		</div>
 	{/each}
-</section>
-
-<section aria-labelledby="leads-title" class="mt-12">
-	<h2 id="leads-title" class="font-display text-2xl font-extrabold tracking-[-0.01em]">Leads</h2>
-	<div class="mt-4 rounded-xl border border-dashed border-stone-300 px-5 py-8 text-center">
-		<p class="font-medium">No leads yet</p>
-		<p class="mt-1 text-sm text-ink-soft">
-			Once the form is live on {data.client.name}'s site, new leads will show up here.
+	<details class="mt-6 rounded-xl border border-line bg-white px-5 py-3">
+		<summary class="inline-flex min-h-11 cursor-pointer items-center font-medium">
+			Optional: catch bots that send instantly
+		</summary>
+		<p class="mt-1 max-w-2xl text-sm text-ink-soft">
+			Paste this just before <code class="font-mono">&lt;/body&gt;</code> on pages with a plain HTML form.
+			Forms sent less than 2 seconds after the page loads go to Spam. Forms work fine without it.
 		</p>
-	</div>
+		<div class="mt-3 flex justify-end"><CopyButton text={timingScript} label="Copy script" /></div>
+		<pre
+			class="mt-3 mb-2 max-h-72 overflow-auto rounded-xl bg-ink p-4 font-mono text-[13px] leading-relaxed text-paper/90"><code
+				>{timingScript}</code
+			></pre>
+	</details>
 </section>
 
 <section aria-labelledby="settings-title" class="mt-12 {cardClass} p-6 sm:p-8">
@@ -159,8 +168,8 @@
 					? ' allowed-domains-error'
 					: ''}"
 				aria-invalid={errors.allowedDomains ? 'true' : undefined}
-				class="mt-1.5 font-mono text-sm {inputClass}">{domainsText}</textarea
-			>
+				bind:value={domainsText}
+				class="mt-1.5 font-mono text-sm {inputClass}"></textarea>
 			{#if errors.allowedDomains}<p id="allowed-domains-error" class="mt-1.5 text-sm text-red-700">
 					{errors.allowedDomains}
 				</p>{/if}
@@ -184,8 +193,8 @@
 				<input
 					type="checkbox"
 					name="notifyEmail"
-					checked={checked('notifyEmail')}
-					class="size-5 accent-bell"
+					defaultChecked={checked('notifyEmail')}
+					class="size-5 shrink-0 accent-bell"
 				/>
 				<span>
 					Email {data.client.contactEmail ? data.client.contactEmail : 'me'}
@@ -203,8 +212,8 @@
 				<input
 					type="checkbox"
 					name="notifyPush"
-					checked={checked('notifyPush')}
-					class="size-5 accent-bell"
+					defaultChecked={checked('notifyPush')}
+					class="size-5 shrink-0 accent-bell"
 				/>
 				<span>Send a push notification to my phone</span>
 			</label>

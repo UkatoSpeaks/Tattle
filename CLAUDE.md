@@ -27,6 +27,7 @@ Workspace packages export TypeScript source directly (no build step).
 - Env vars are declared in `apps/web/src/env.ts` with `defineEnvVars` and imported from `$app/env/private` or `$app/env/public`. `$env/*` is gone.
 - `Handle` and the other hook types come from `@sveltejs/kit/hooks`.
 - Anything under `src/lib/server/` or named `*.server.ts` is server-only.
+- **Env in dev:** the Cloudflare plugin only reads env files next to `wrangler.toml` (`apps/web`) plus `process.env`. `apps/web/vite.config.ts` therefore loads the repo-root `.env` into `process.env` during `vite dev` only, and shell variables win. Restart the dev server after editing `.env`.
 - `pnpm dev` runs inside workerd (via `@cloudflare/vite-plugin`), not Node. The adapter generates the deploy wrangler config, so `apps/web/wrangler.toml` holds only the name, compat settings and `[vars]`. Don't add `main` or `[assets]`.
 
 ## Where things live (web)
@@ -58,7 +59,12 @@ Workspace packages export TypeScript source directly (no build step).
 5. **Validate every input with Zod** (`apps/web/src/lib/server/schemas.ts`). Post-login `?next=` goes through `safeNext()`, which only allows `/app…` paths.
 6. **Magic links are printed to the console only when `dev` (from `$app/env`) is true.** Never key that off a missing env var.
 7. Verify the Razorpay webhook signature over the raw body before trusting the payload.
-8. `/f/[publicId]` takes cross-origin POSTs. Exempt only that route from SvelteKit's CSRF origin check. Never disable it globally.
+8. **Only `POST /f/*` is exempt from SvelteKit's CSRF origin check.** Kit 3 has no per-route switch, and its check runs before hooks.
+   - **How:** `apps/web/src/lib/server/intake/prepare-request.js` wraps the Worker `fetch`. For `POST /f/*` it moves the browser's `Origin` into the private `x-doorman-origin` header, and it strips that header from every other request.
+   - **Dev:** applied by the transform in `vite.config.ts`.
+   - **Builds:** applied by `scripts/wrap-worker.mjs`, which `pnpm build` runs. The adapter copies the Worker entry in after Vite, so the dev transform can't reach it.
+   - **Failure mode:** both fail loudly if the adapter's entry file changes shape. Always build with `pnpm build`, never bare `vite build`; without the wrap, `/f` simply stays CSRF-blocked.
+   - **Dev mode skips CSRF entirely.** Test cross-origin behaviour against a production build (see "Form endpoint").
 
 ## Commands
 
@@ -84,7 +90,26 @@ Deferred until their features are built: Upstash. The waitlist rate limit is in-
 - `packages/shared/src/plans.ts` is the single source of truth for limits and flags (`clients`, `submissionsPerMonth`, `inboxLinks`, `reports`, `reportBadge`, `team`). The landing page and the dashboard both read it.
 - Read a user's plan fresh from the DB (`getUserPlan`), never from the session.
 
-## Form endpoint contract (for `/f/[publicId]`, next task)
+## Form endpoint (`/f/[publicId]`)
+
+- **Pipeline:** parse → spam verdict → save → respond.
+  - Parse: `intake/parse-body.ts`. Limits: 64 KB, 50 fields, 5,000 characters per field, no file uploads.
+  - Spam verdict: `spam/index.ts` (pure checks).
+  - Save: `intake/save.ts`.
+- **Spam:** saved with `is_spam` + reason. It never notifies anyone and never counts toward usage. Senders always get the same success response.
+  - The rate limit is generous on purpose, because Indian mobile carriers put many users behind one IP (CGNAT). Above 10 posts per IP per form in 10 minutes, posts are saved as spam; above 60, they're not saved. It's in-memory per isolate for now; TODO Upstash.
+- **Real leads:** one SQL statement upserts `usage(user_id, IST month)` and inserts the lead, setting `locked` when it's over the plan limit (the Neon HTTP driver has no transactions). Leads are never dropped.
+  - Locked leads' contents never leave the server: not in lists, previews, the detail page or the CSV.
+  - "Not spam" counts the lead toward usage the same way.
+- **Raw IPs are never stored:** `ip_hash` = SHA-256(`IP_HASH_SALT`:ip).
+- **Notification hook:** `notifySubmission(id)` runs via `waitUntil` from `cloudflare:workers`, because Kit 3's adapter passes no `platform.ctx`. It's a logged no-op until notifications are built.
+- **Production-build testing:**
+  1. `pnpm build`
+  2. `pnpm wrangler dev -c .svelte-kit/cloudflare/worker/wrangler.json --env-file /ABSOLUTE/path/.env --port 8799`
+
+  `--env-file` paths resolve relative to that config's folder, so use an absolute path.
+
+### Snippet contract
 
 - The snippets in `apps/web/src/lib/snippets.ts` post `name` / `email` / `message` plus a hidden `_gotcha` honeypot.
 - Plain form POSTs expect a redirect: the form's `redirect_url`, or `/thanks`.
