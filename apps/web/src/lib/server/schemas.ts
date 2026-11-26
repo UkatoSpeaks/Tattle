@@ -101,6 +101,22 @@ export const brandSchema = z.object({
 		)
 });
 
+/** New client inbox link. Passwords are not trimmed: a space is a character the client typed. */
+export const inboxLinkSchema = z.object({
+	password: z
+		.string()
+		.nullish()
+		.transform((v) => v || null)
+		.pipe(
+			z
+				.string()
+				.min(8, 'Use at least 8 characters, or leave it empty.')
+				.max(128, 'Keep the password under 128 characters.')
+				.nullable()
+		),
+	expiry: z.enum(['7', '30', '90', 'never'], { error: 'Choose when the link expires.' })
+});
+
 export const loginEmailSchema = z.object({
 	email: z
 		.string({ error: 'Please enter your email.' })

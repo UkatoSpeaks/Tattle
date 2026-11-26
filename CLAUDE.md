@@ -110,6 +110,14 @@ Deferred until their features are built: Upstash. The waitlist rate limit is in-
 
   `--env-file` paths resolve relative to that config's folder, so use an absolute path.
 
+## Client inbox links (`/inbox/[token]`)
+
+- **Code:** `apps/web/src/lib/server/inbox/`. `crypto.ts` (PBKDF2 hashes, HMAC unlock cookie) and `status.ts` are pure and unit-tested. `index.ts` holds the DB queries.
+- **Dashboard:** the "Client inbox link" panel on the client page (`InboxLinkPanel.svelte`). One active link per client: creating one revokes the old one in a single `db.batch`. Paid plans only (`PLANS[plan].inboxLinks`), and the server checks it too.
+- **Public page:** unknown, revoked, expired and plan-disabled links (owner downgraded) all get the same neutral 404. Lead queries filter `NOT is_spam AND NOT locked` in SQL and only for that link's client.
+- **Password:** PBKDF2-SHA256 at exactly 100k iterations (the Workers maximum). Unlocking sets an `inbox_unlock` cookie on `Path=/inbox/<token>`, signed with `INBOX_COOKIE_SECRET`. It lasts until the link expires, or 30 days at most. Wrong tries are rate-limited per IP + link (in-memory; TODO Upstash).
+- **Headers:** noindex, `no-referrer` and `private, no-store` are set in `hooks.server.ts` for every `/inbox` response, including the 404. Preloading is off in the inbox layout, because the list load records `last_opened_at` (page 1 only).
+
 ## Lead email alerts
 
 - **Code:** `notifySubmission(id)` in `apps/web/src/lib/server/notify/submission.ts`. Pure pieces live in `notify/lead-email.ts` and are unit-tested.

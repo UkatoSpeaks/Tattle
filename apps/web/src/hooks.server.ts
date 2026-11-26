@@ -13,6 +13,15 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.user = null;
 	event.locals.session = null;
 	const path = event.url.pathname;
+	// Client inboxes are public (no session) but private: never indexed, cached or leaked via Referer.
+	// Set here so the neutral 404 page gets the headers too.
+	if (inArea(path, '/inbox')) {
+		const response = await resolve(event);
+		response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+		response.headers.set('Referrer-Policy', 'no-referrer');
+		response.headers.set('Cache-Control', 'private, no-store');
+		return response;
+	}
 	if (building || !AUTH_AREAS.some((area) => inArea(path, area))) return resolve(event);
 
 	const auth = getAuth();

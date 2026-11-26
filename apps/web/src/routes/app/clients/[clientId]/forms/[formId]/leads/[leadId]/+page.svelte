@@ -1,16 +1,14 @@
 <!-- Lead detail: every field, time in IST, the page it came from; move between Leads/Spam; delete. -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import LeadFields from '#lib/components/app/LeadFields.svelte';
 	import ConfirmDelete from '#lib/components/ui/ConfirmDelete.svelte';
-	import { btnSecondary, cardClass } from '#lib/components/ui/styles.ts';
+	import { btnSecondary } from '#lib/components/ui/styles.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const lead = $derived(data.lead);
 	const formHref = $derived(`/app/clients/${data.client.id}/forms/${data.form.id}`);
-	const isUrl = (s: string) => /^https?:\/\/\S+$/i.test(s);
-	const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
-	const isPhone = (s: string) => /^\+?[\d\s()-]{7,20}$/.test(s);
 </script>
 
 <svelte:head><title>Lead · {data.form.name} · Doorman</title></svelte:head>
@@ -95,40 +93,7 @@
 		</a>
 	</section>
 {:else}
-	<dl class="mt-6 divide-y divide-line {cardClass}">
-		{#each lead.fields as field, i (i)}
-			<div class="grid gap-1 px-5 py-3.5 sm:grid-cols-[12rem_1fr] sm:gap-4">
-				<dt class="text-sm font-medium break-words text-ink-soft">{field.key}</dt>
-				<dd class="break-words whitespace-pre-wrap">
-					{#if isEmail(field.value)}<a href="mailto:{field.value}" class="underline">
-							{field.value}
-						</a>
-					{:else if isPhone(field.value)}<a
-							href="tel:{field.value.replace(/[^\d+]/g, '')}"
-							class="underline"
-						>
-							{field.value}
-						</a>
-					{:else}{field.value || '—'}{/if}
-				</dd>
-			</div>
-		{/each}
-		{#if lead.referrer}
-			<div class="grid gap-1 px-5 py-3.5 sm:grid-cols-[12rem_1fr] sm:gap-4">
-				<dt class="text-sm font-medium text-ink-soft">Sent from page</dt>
-				<dd class="break-all">
-					{#if isUrl(lead.referrer)}<a
-							href={lead.referrer}
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="underline"
-						>
-							{lead.referrer}
-						</a>{:else}{lead.referrer}{/if}
-				</dd>
-			</div>
-		{/if}
-	</dl>
+	<div class="mt-6"><LeadFields fields={lead.fields} referrer={lead.referrer} /></div>
 {/if}
 
 <div class="mt-6 flex flex-wrap items-start gap-3">

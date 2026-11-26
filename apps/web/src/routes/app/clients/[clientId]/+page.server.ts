@@ -1,16 +1,21 @@
-// One client: edit/delete it, and create/rename/delete its forms. Every load/action resolves the
+// One client: edit/delete it, create/rename/delete its forms, and manage its inbox link. Every load/action resolves the
 // client through requireClient (and forms through requireForm), so other users' ids 404.
 import { PUBLIC_BASE_URL } from '$app/env/public';
 import { schema } from '@doorman/db';
+import { PLANS } from '@doorman/shared';
 import { fail, redirect } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { getDb } from '#lib/server/db.ts';
-import { newPublicId } from '#lib/server/ids.ts';
+import { newPublicId, newToken } from '#lib/server/ids.ts';
+import { hashPassword } from '#lib/server/inbox/crypto.ts';
+import { latestLink, replaceLink, revokeLinks } from '#lib/server/inbox/index.ts';
+import { expiryFrom, linkStatus } from '#lib/server/inbox/status.ts';
 import { formatIst } from '#lib/server/intake/util.ts';
 import { clientActivity } from '#lib/server/leads.ts';
+import { getUserPlan } from '#lib/server/limits.ts';
 import { timeAgo } from '#lib/time.ts';
 import { requireClient, requireForm, requireUser } from '#lib/server/ownership.ts';
-import { clientSchema, fieldErrors, formNameSchema } from '#lib/server/schemas.ts';
+import { clientSchema, fieldErrors, formNameSchema, inboxLinkSchema } from '#lib/server/schemas.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const { clients, forms } = schema;
@@ -23,7 +28,11 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	const user = requireUser(locals);
 	const db = getDb();
 	const client = await requireClient(db, user.id, params.clientId);
-	const { forms: formRows, recent } = await clientActivity(db, client.id);
+	const [{ forms: formRows, recent }, plan, link] = await Promise.all([
+		clientActivity(db, client.id),
+		getUserPlan(db, user.id),
+		latestLink(db, client.id)
+	]);
 	const now = new Date();
 	const lastLeadAt = formRows.reduce<Date | null>(
 		(max, f) => (f.lastLeadAt && (!max || f.lastLeadAt > max) ? f.lastLeadAt : max),
@@ -42,6 +51,19 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 			ago: timeAgo(createdAt, now),
 			ist: formatIst(createdAt)
 		})),
+		inbox: {
+			allowed: PLANS[plan].inboxLinks,
+			upgradePlanName: PLANS.freelancer.name,
+			link: link && {
+				url: `${PUBLIC_BASE_URL}/inbox/${link.token}`,
+				status: linkStatus(link, now),
+				hasPassword: link.hasPassword,
+				expiresIst: link.expiresAt ? formatIst(link.expiresAt) : null,
+				lastOpened: link.lastOpenedAt
+					? { ago: timeAgo(link.lastOpenedAt, now), ist: formatIst(link.lastOpenedAt) }
+					: null
+			}
+		},
 		totals: {
 			leadsThisMonth: formRows.reduce((n, f) => n + f.leadsThisMonth, 0),
 			unread: formRows.reduce((n, f) => n + f.unread, 0),
@@ -116,5 +138,40 @@ export const actions: Actions = {
 		const { form } = await requireForm(db, user.id, params.clientId, formId);
 		await db.delete(forms).where(eq(forms.id, form.id));
 		return { action: 'deleteForm', deleted: true };
+	},
+
+	createInboxLink: async ({ request, locals, params }) => {
+		const user = requireUser(locals);
+		const db = getDb();
+		const client = await requireClient(db, user.id, params.clientId);
+		if (!PLANS[await getUserPlan(db, user.id)].inboxLinks) {
+			return fail(403, {
+				action: 'createInboxLink',
+				errors: { form: 'Inbox links need a paid plan.' }
+			});
+		}
+		const data = await request.formData();
+		const parsed = inboxLinkSchema.safeParse({
+			password: data.get('password'),
+			expiry: data.get('expiry')
+		});
+		if (!parsed.success)
+			return fail(400, { action: 'createInboxLink', errors: fieldErrors(parsed.error) });
+		const { password, expiry } = parsed.data;
+		await replaceLink(db, {
+			clientId: client.id,
+			token: newToken(),
+			passwordHash: password ? await hashPassword(password) : null,
+			expiresAt: expiryFrom(expiry)
+		});
+		return { action: 'createInboxLink', created: true };
+	},
+
+	revokeInboxLink: async ({ locals, params }) => {
+		const user = requireUser(locals);
+		const db = getDb();
+		const client = await requireClient(db, user.id, params.clientId);
+		await revokeLinks(db, client.id);
+		return { action: 'revokeInboxLink', revoked: true };
 	}
 };

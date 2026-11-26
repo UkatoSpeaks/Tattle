@@ -4,6 +4,7 @@ import {
 	brandSchema,
 	clientSchema,
 	formSettingsSchema,
+	inboxLinkSchema,
 	parseDomains,
 	safeNext
 } from './schemas.ts';
@@ -71,4 +72,21 @@ test('brand logo must be https', () => {
 		brandName: null,
 		brandLogoUrl: null
 	});
+});
+
+test('inbox link: optional password (8–128, untrimmed) and a fixed expiry choice', () => {
+	assert.deepEqual(inboxLinkSchema.parse({ password: '', expiry: 'never' }), {
+		password: null,
+		expiry: 'never'
+	});
+	assert.equal(
+		inboxLinkSchema.parse({ password: ' secret12 ', expiry: '7' }).password,
+		' secret12 '
+	);
+	assert.equal(inboxLinkSchema.safeParse({ password: 'short', expiry: '7' }).success, false);
+	assert.equal(
+		inboxLinkSchema.safeParse({ password: 'x'.repeat(129), expiry: '7' }).success,
+		false
+	);
+	assert.equal(inboxLinkSchema.safeParse({ password: '', expiry: '365' }).success, false);
 });

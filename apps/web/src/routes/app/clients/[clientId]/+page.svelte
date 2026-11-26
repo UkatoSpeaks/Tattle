@@ -1,7 +1,8 @@
-<!-- Client: activity summary, latest leads, forms (with stats + copyable links), and collapsed details. -->
+<!-- Client: activity summary, latest leads, forms (with stats + copyable links), inbox link, and collapsed details. -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import ClientFields from '#lib/components/app/ClientFields.svelte';
+	import InboxLinkPanel from '#lib/components/app/InboxLinkPanel.svelte';
 	import ConfirmDelete from '#lib/components/ui/ConfirmDelete.svelte';
 	import CopyButton from '#lib/components/ui/CopyButton.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
@@ -280,6 +281,8 @@
 		</details>
 	</div>
 </section>
+
+<InboxLinkPanel clientName={data.client.name} inbox={data.inbox} result={f} />
 
 <details
 	bind:this={detailsPanel}
