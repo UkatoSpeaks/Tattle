@@ -4,7 +4,7 @@
 
 ## Platform
 
-web
+web (website only: no native or installable phone app, no push notifications)
 
 ## Users
 
@@ -18,7 +18,7 @@ web
 
 Doorman is the backend and the after-care layer for the sites a freelancer builds.
 
-- **Form backend:** the freelancer pastes one endpoint into a client site's contact form. Doorman catches submissions, filters spam, saves them, and alerts by web push and email.
+- **Form backend:** the freelancer pastes one endpoint into a client site's contact form. Doorman catches submissions, filters spam, saves them, and alerts by email.
 - **Client lead inbox:** each client gets a private, read-only inbox link (optional password and expiry). No login is needed.
 - **Site guard:** uptime checks plus SSL-expiry and domain-expiry alerts for every client site.
 - **Monthly client report:** uptime %, leads received and upcoming renewals, as a shareable link or PDF. The freelancer sends it to justify a monthly maintenance fee.
@@ -34,7 +34,7 @@ Doorman is not a generic form service or a generic uptime monitor. It joins both
 ## Operating Context
 
 - Freelancers wire Doorman into sites built with plain HTML, React, Next.js, SvelteKit, WordPress or Webflow, by setting a form's `action` to their Doorman link.
-- Alerts arrive as phone web push (installable PWA, no app store) and email. These are often acted on from a phone.
+- Alerts arrive by email. There is no phone app and no push notifications: Doorman is a website, built to work well in a phone's browser because freelancers often check it on their phones.
 - The monthly report is sent to the client alongside the freelancer's invoice.
 - The product is currently **pre-launch**: the public site is a landing page plus a waitlist. People are invited in batches, in signup order.
 

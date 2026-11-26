@@ -1,8 +1,8 @@
-<!-- Above the fold: headline, pitch, email-only signup, and the lead notification (phone on desktop). -->
+<!-- Above the fold: headline, pitch, email-only signup, and the lead alert email (the real product output). -->
 <script lang="ts">
 	import type { WaitlistResult } from '#lib/waitlist.ts';
-	import LeadNotification from './LeadNotification.svelte';
-	import PhoneMock from './PhoneMock.svelte';
+	import EmailMock from './EmailMock.svelte';
+	import EmailPreview from './EmailPreview.svelte';
 	import WaitlistForm from './WaitlistForm.svelte';
 
 	let { form, source }: { form: WaitlistResult | null | undefined; source: string | null } =
@@ -13,7 +13,8 @@
 	<div
 		class="mx-auto grid max-w-6xl gap-12 px-5 pt-10 pb-20 sm:px-8 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:pt-20 lg:pb-28"
 	>
-		<div>
+		<!-- min-w-0: lets this grid column shrink below the one-line email preview's width on phones. -->
+		<div class="min-w-0">
 			<p
 				class="inline-flex items-center gap-2.5 rounded-full border border-line bg-white px-3 py-1 text-[13px] font-medium sm:text-sm"
 			>
@@ -38,12 +39,10 @@
 
 			<figure class="mt-8 max-w-sm lg:hidden">
 				<div aria-hidden="true">
-					<LeadNotification
-						class="border border-line shadow-[0_12px_32px_-16px_rgb(28_25_23/0.35)]"
-					/>
+					<EmailPreview class="border border-line shadow-[0_12px_32px_-16px_rgb(28_25_23/0.35)]" />
 				</div>
 				<figcaption class="mt-2 text-xs text-stone-600">
-					Example notification. Sharma Dental is a made-up client.
+					Example lead email. Sharma Dental is a made-up client.
 				</figcaption>
 			</figure>
 
@@ -52,9 +51,9 @@
 			</div>
 		</div>
 		<figure class="hidden lg:block">
-			<PhoneMock />
+			<EmailMock />
 			<figcaption class="mt-6 text-center text-xs text-stone-600">
-				Example notifications. Sharma Dental is a made-up client.
+				Example lead email. Sharma Dental is a made-up client.
 			</figcaption>
 		</figure>
 	</div>

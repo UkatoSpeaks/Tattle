@@ -2,6 +2,8 @@
 <script lang="ts">
 	import Wordmark from './Wordmark.svelte';
 
+	let { signedIn = false }: { signedIn?: boolean } = $props();
+
 	const links = [
 		{ href: '/#how', label: 'How it works' },
 		{ href: '/#report', label: 'Example report' },
@@ -21,11 +23,28 @@
 				<li><a href={link.href} class="transition-colors hover:text-ink">{link.label}</a></li>
 			{/each}
 		</ul>
-		<a
-			href="/#waitlist"
-			class="inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-stone-700"
-		>
-			Join the waitlist
-		</a>
+		<div class="flex items-center gap-1 sm:gap-3">
+			{#if signedIn}
+				<a
+					href="/app"
+					class="inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-stone-700"
+				>
+					Dashboard
+				</a>
+			{:else}
+				<a
+					href="/login"
+					class="inline-flex min-h-11 items-center px-2 text-sm font-medium text-ink-soft hover:text-ink"
+				>
+					Log in
+				</a>
+				<a
+					href="/#waitlist"
+					class="inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-stone-700"
+				>
+					Join the waitlist
+				</a>
+			{/if}
+		</div>
 	</nav>
 </header>

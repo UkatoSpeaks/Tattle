@@ -22,7 +22,11 @@ export const googleEnabled = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
 function createAuth() {
 	if (!BETTER_AUTH_SECRET) throw new Error('BETTER_AUTH_SECRET is not set');
 	return betterAuth({
-		baseURL: BETTER_AUTH_URL,
+		// Dev: follow whatever local port Vite picked (5173, 5174, 5175…), so magic links always point
+		// back at the server you're using. Only localhost is allowed. Production: the fixed origin.
+		baseURL: dev
+			? { allowedHosts: ['localhost:*', '127.0.0.1:*'], protocol: 'http' }
+			: BETTER_AUTH_URL,
 		secret: BETTER_AUTH_SECRET,
 		database: drizzleAdapter(getDb(), {
 			provider: 'pg',

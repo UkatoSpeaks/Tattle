@@ -44,10 +44,10 @@
 			<li use:reveal={60} class="door-step">
 				{@render marker('10:24:04', 'Greet')}
 				<div class="door-body">
-					<p class="door-lede">Doorman checks it's a real person, then rings your phone.</p>
+					<p class="door-lede">Doorman checks it's a real person, then emails it straight over.</p>
 					<p class="mt-1.5 text-ink-soft">
-						Bots are stopped at the door. Real leads arrive as a push notification for you and an
-						email for your client, within seconds.
+						Bots are stopped at the door. Real leads land in your client's inbox (or yours) within
+						seconds, and a reply goes straight to the visitor.
 					</p>
 				</div>
 				<div class="door-artifact rounded-xl border border-line bg-white p-4">
@@ -60,8 +60,8 @@
 					</p>
 					<div class="mt-3 flex flex-wrap gap-1.5">
 						<span class="{chip} bg-bell-soft text-bell-deep">Real person</span>
-						<span class="{chip} bg-paper-deep text-ink-soft">Push sent to you</span>
 						<span class="{chip} bg-paper-deep text-ink-soft">Emailed to Sharma Dental</span>
+						<span class="{chip} bg-paper-deep text-ink-soft">Reply goes to Priya</span>
 					</div>
 				</div>
 			</li>

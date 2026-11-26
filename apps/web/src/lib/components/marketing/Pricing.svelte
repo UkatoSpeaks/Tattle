@@ -5,7 +5,7 @@
 	import { formatInr } from '#lib/utils/index.ts';
 	import SectionIntro from './SectionIntro.svelte';
 
-	const core = ['Spam filter', 'Push + email alerts', 'Uptime, SSL & domain alerts'];
+	const core = ['Spam filter', 'Email alerts', 'Uptime, SSL & domain alerts'];
 	const cards: { id: PlanId; blurb: string; features: string[]; featured?: boolean }[] = [
 		{
 			id: 'free',

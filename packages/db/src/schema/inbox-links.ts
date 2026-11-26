@@ -14,6 +14,7 @@ export const inboxLinks = pgTable(
 		passwordHash: text('password_hash'),
 		expiresAt: timestamp('expires_at', { withTimezone: true }),
 		revokedAt: timestamp('revoked_at', { withTimezone: true }),
+		lastOpenedAt: timestamp('last_opened_at', { withTimezone: true }),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [index('inbox_links_client_id_idx').on(t.clientId)]

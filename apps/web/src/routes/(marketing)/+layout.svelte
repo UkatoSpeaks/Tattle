@@ -2,7 +2,7 @@
 	import Footer from '#lib/components/marketing/Footer.svelte';
 	import Nav from '#lib/components/marketing/Nav.svelte';
 
-	let { children } = $props();
+	let { data, children } = $props();
 </script>
 
 <a
@@ -11,7 +11,7 @@
 >
 	Skip to content
 </a>
-<Nav />
+<Nav signedIn={data.signedIn} />
 <main id="main">
 	{@render children()}
 </main>

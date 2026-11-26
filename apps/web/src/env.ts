@@ -18,6 +18,8 @@ export const variables = defineEnvVars({
 	EMAIL_FROM: optional,
 	// Salt for submitter IP hashes. Required for /f submissions.
 	IP_HASH_SALT: optional,
+	// HMAC key for the client inbox's password cookie. Required for password-protected /inbox links.
+	INBOX_COOKIE_SECRET: optional,
 	// Cloudflare Turnstile server secret, for forms with turnstile_enabled.
 	TURNSTILE_SECRET: optional,
 	// Canonical site origin, no trailing slash. Used for canonical/OG/share/form URLs.

@@ -82,6 +82,8 @@ Deferred until their features are built: Upstash. The waitlist rate limit is in-
 - **Transactions:** the Drizzle adapter only opens DB transactions on MySQL. On Postgres with `transaction: false` (the default), it runs plain queries, so the Neon **HTTP** driver works for auth on Workers.
   - If a Better Auth upgrade starts needing transactions, give auth its own Neon WebSocket `Pool` (`drizzle-orm/neon-serverless`), created per request. Keep everything else on HTTP.
 - **Session lookup:** runs only for `/app`, `/login`, `/logout` and `/api/auth`. Marketing pages never query the DB for a session.
+- **Base URL:** in dev, Better Auth follows whatever local port Vite picked (dynamic `allowedHosts: localhost:*`), so `BETTER_AUTH_URL` in `.env` is ignored there. In production it uses the fixed `BETTER_AUTH_URL`.
+- **Landing nav:** shows "Log in" or "Dashboard" from the session cookie's _presence_ only (`(marketing)/+layout.server.ts`), with no DB lookup. `/app` still does the real check.
 - **Logout:** POST-only (`/logout`).
 
 ## Plans
@@ -116,7 +118,7 @@ Deferred until their features are built: Upstash. The waitlist rate limit is in-
 - **Flood brake:** at most 20 alerts per form per hour. Leads past that are still saved.
 - **Retries:** up to 3 tries. The outcome is stored on the lead (`notified_at` + `notified_to`, or `notify_error`) and shown on the lead page.
 - **No late alerts:** "Not spam" moves never send one.
-- **Phone push is not built** (out of scope for now). `forms.notify_push` and `push_subscriptions` exist but are unused, and there's no UI for them.
+- **Doorman is a website only:** no phone app, no push. Don't promise either in copy. `forms.notify_push` and `push_subscriptions` exist but are unused, and there's no UI for them.
 
 ### Snippet contract
 
